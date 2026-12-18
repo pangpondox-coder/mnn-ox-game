@@ -1,0 +1,36 @@
+function draw(){
+ $("board").innerHTML="";
+ board.forEach((v,i)=>{
+  const cell=document.createElement("div");
+  cell.className="cell "+(v==="O"?"o":"");
+  cell.textContent=v;
+  cell.onclick=()=>clickCell(i);
+  $("board").appendChild(cell);
+ });
+ $("turn").textContent=finished?"จบการแข่งขัน":
+  connected?"ตาของ "+turn:"รอผู้เล่นเข้าร่วม";
+}
+
+function draw(){
+ $("board").innerHTML="";
+ board.forEach((v,i)=>{
+  const cell=document.createElement("div");
+  cell.style.cssText="display:flex;flex-direction:column;align-items:center;gap:5px;";
+  
+  const number=document.createElement("div");
+  number.textContent=i+1;
+  number.style.cssText="font-size:18px;font-weight:bold;color:#7044b5;";
+  
+  const box=document.createElement("div");
+  box.className="cell "+(v==="O"?"o":"");
+  box.textContent=v;
+  box.style.width="100%";
+  box.onclick=()=>clickCell(i);
+  
+  cell.appendChild(number);
+  cell.appendChild(box);
+  $("board").appendChild(cell);
+ });
+ $("turn").textContent=finished?"จบการแข่งขัน":
+  connected?"ตาของ "+turn:"รอผู้เล่นเข้าร่วม";
+}
