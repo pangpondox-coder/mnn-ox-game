@@ -1,0 +1,239 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MANEEWATTANA OX GAME</title>
+<style>
+* { box-sizing:border-box; }
+
+body {
+  margin:0;
+  min-height:100vh;
+  font-family:Arial,sans-serif;
+  background:linear-gradient(135deg,#241044,#6334a0,#a77be0);
+  color:white;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  padding:20px;
+}
+
+.game {
+  width:100%;
+  max-width:440px;
+  text-align:center;
+  background:rgba(255,255,255,.12);
+  padding:28px 20px;
+  border-radius:25px;
+  border:1px solid rgba(255,255,255,.25);
+  box-shadow:0 15px 45px #16072c80;
+}
+
+h1 {
+  margin:0;
+  font-size:28px;
+  letter-spacing:1px;
+}
+
+.subtitle {
+  color:#eadcff;
+  margin:10px 0 25px;
+}
+
+.players {
+  display:flex;
+  gap:12px;
+  margin-bottom:20px;
+}
+
+.player {
+  flex:1;
+  padding:13px 5px;
+  border-radius:15px;
+  background:#ffffff18;
+  border:2px solid transparent;
+}
+
+.player.active {
+  background:#ffffff30;
+  border-color:#ffd76a;
+}
+
+.player strong {
+  display:block;
+  font-size:22px;
+  margin-top:5px;
+}
+
+#turn {
+  font-size:18px;
+  font-weight:bold;
+  margin:20px 0;
+  color:#ffe18a;
+}
+
+#board {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:10px;
+}
+
+.cell {
+  aspect-ratio:1;
+  background:#fff;
+  border:0;
+  border-radius:15px;
+  font-size:clamp(35px,12vw,58px);
+  font-weight:bold;
+  color:#7541b5;
+  cursor:pointer;
+  box-shadow:0 5px 0 #d4c3e9;
+}
+
+.cell.o { color:#ed9b36; }
+
+.cell:disabled {
+  cursor:default;
+}
+
+#result {
+  min-height:30px;
+  font-size:21px;
+  font-weight:bold;
+  color:#ffe18a;
+  margin:22px 0 15px;
+}
+
+button.reset {
+  width:100%;
+  padding:15px;
+  border:0;
+  border-radius:14px;
+  background:#ffd76a;
+  color:#48236e;
+  font-size:17px;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+button.reset:hover {
+  background:#ffe69b;
+}
+
+.footer {
+  margin-top:22px;
+  font-size:12px;
+  color:#e6d8fa;
+}
+</style>
+</head>
+
+<body>
+<div class="game">
+
+  <h1>MANEEWATTANA</h1>
+  <div class="subtitle">OX GAME</div>
+
+  <div class="players">
+    <div class="player active" id="pX">
+      PLAYER 1
+      <strong>X</strong>
+    </div>
+    <div class="player" id="pO">
+      PLAYER 2
+      <strong>O</strong>
+    </div>
+  </div>
+
+  <div id="turn">ตาของ PLAYER 1 (X)</div>
+
+  <div id="board"></div>
+
+  <div id="result"></div>
+
+  <button class="reset" onclick="resetGame()">
+    ↻ เริ่มเกมใหม่
+  </button>
+
+  <div class="footer">
+    MANEEWATTANA SCHOOL • LET'S PLAY!
+  </div>
+
+</div>
+
+<script>
+let board = Array(9).fill("");
+let turn = "X";
+let finished = false;
+
+const wins = [
+ [0,1,2],[3,4,5],[6,7,8],
+ [0,3,6],[1,4,7],[2,5,8],
+ [0,4,8],[2,4,6]
+];
+
+function draw() {
+  const area = document.getElementById("board");
+  area.innerHTML = "";
+
+  board.forEach((v,i) => {
+    const cell = document.createElement("button");
+    cell.className = "cell " + (v === "O" ? "o" : "");
+    cell.textContent = v || (i+1);
+    cell.disabled = !!v || finished;
+    cell.onclick = () => clickCell(i);
+    area.appendChild(cell);
+  });
+
+  document.getElementById("turn").textContent =
+    finished ? "จบการแข่งขัน" : "ตาของ PLAYER " +
+    (turn === "X" ? "1 (X)" : "2 (O)");
+
+  document.getElementById("pX").classList.toggle(
+    "active", !finished && turn === "X"
+  );
+
+  document.getElementById("pO").classList.toggle(
+    "active", !finished && turn === "O"
+  );
+}
+
+function clickCell(i) {
+  if (board[i] || finished) return;
+
+  board[i] = turn;
+
+  const winner = wins.some(line =>
+    line.every(index => board[index] === turn)
+  );
+
+  if (winner) {
+    finished = true;
+    document.getElementById("result").textContent =
+      "🏆 PLAYER " + (turn === "X" ? "1" : "2") +
+      " ชนะแล้ว!";
+  } else if (board.every(v => v !== "")) {
+    finished = true;
+    document.getElementById("result").textContent =
+      "🤝 เสมอกัน!";
+  } else {
+    turn = turn === "X" ? "O" : "X";
+  }
+
+  draw();
+}
+
+function resetGame() {
+  board = Array(9).fill("");
+  turn = "X";
+  finished = false;
+  document.getElementById("result").textContent = "";
+  draw();
+}
+
+draw();
+</script>
+</body>
+</html>
