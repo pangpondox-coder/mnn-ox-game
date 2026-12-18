@@ -1,1 +1,374 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MANEEWATTANA OX CHALLENGE</title>
+<style>
+:root {
+  --bg: #171020;
+  --panel: #241833;
+  --panel2: #302141;
+  --purple: #a879ff;
+  --purple-dark: #7040bd;
+  --gold: #f0bd58;
+  --white: #fff;
+  --muted: #c9bdd8;
+  --line: #705d83;
+}
+* { box-sizing: border-box; }
+html, body { margin:0; min-height:100%; }
+body {
+  min-height:100vh;
+  background: radial-gradient(ellipse at 50% 0%, #38234d 0%, var(--bg) 62%);
+  color:var(--white);
+  font-family: "Segoe UI", Tahoma, sans-serif;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  padding:26px;
+}
+.app {
+  width:min(1500px, 100%);
+  margin:auto;
+  text-align:center;
+}
+.brand {
+  font-size:clamp(24px, 2.5vw, 42px);
+  font-weight:800;
+  letter-spacing:3px;
+  margin:0;
+}
+.subtitle {
+  margin:8px 0 25px;
+  color:var(--muted);
+  font-size:clamp(13px, 1.1vw, 18px);
+  letter-spacing:4px;
+}
+.scoreboard {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:22px;
+  max-width:950px;
+  margin:0 auto 24px;
+}
+.team-card {
+  border:2px solid transparent;
+  border-radius:18px;
+  padding:18px 22px;
+  background:linear-gradient(145deg, #342447, #241831);
+  transition:border-color .2s, transform .2s;
+}
+.team-card.active { border-color:var(--gold); transform:translateY(-2px); }
+.team-name { font-size:clamp(18px, 1.8vw, 28px); font-weight:800; }
+.team-symbol { font-size:clamp(25px, 2.5vw, 40px); font-weight:900; margin:2px 0; }
+.team-card.team1 .team-symbol { color:var(--purple); }
+.team-card.team2 .team-symbol {
+  color:#fff;
+  text-shadow:0 2px 0 #b7b7c2, 0 0 12px #ffffff55;
+}
+.score {
+  font-size:clamp(42px, 5vw, 76px);
+  line-height:1.05;
+  font-weight:900;
+  font-variant-numeric:tabular-nums;
+}
+.score-label { color:var(--muted); font-size:14px; }
+.main {
+  display:grid;
+  grid-template-columns:minmax(0, 1fr) 300px;
+  gap:28px;
+  align-items:center;
+  max-width:1180px;
+  margin:0 auto;
+}
+.play-area {
+  background:#21172e;
+  border:1px solid #59466d;
+  border-radius:22px;
+  padding:clamp(16px, 2vw, 28px);
+}
+.status {
+  min-height:34px;
+  font-size:clamp(17px, 1.6vw, 24px);
+  font-weight:700;
+  color:#f5d58e;
+  margin:0 0 16px;
+}
+.board {
+  width:min(100%, 680px);
+  aspect-ratio:1;
+  margin:auto;
+  display:grid;
+  grid-template-columns:repeat(3, 1fr);
+  gap:clamp(8px, 1vw, 14px);
+}
+.cell {
+  min-width:0;
+  border:2px solid #604d73;
+  border-radius:16px;
+  background:linear-gradient(145deg, #39294b, #2a1e38);
+  color:white;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  font-size:clamp(54px, 8vw, 112px);
+  font-weight:900;
+  line-height:1;
+  cursor:pointer;
+  transition:background .18s, transform .18s, border-color .18s;
+  user-select:none;
+}
+.cell:not(:disabled):hover { background:#49345f; border-color:#b99be0; transform:scale(1.02); }
+.cell:disabled { cursor:default; }
+.cell.x { color:var(--purple); text-shadow:0 3px 0 #59318f; animation:pop .22s ease-out; }
+.cell.o { color:#fff; text-shadow:0 3px 0 #9999a8, 0 0 10px #ffffff45; animation:pop .22s ease-out; }
+.cell.win { border-color:var(--gold); background:#493b42; }
+@keyframes pop { from { transform:scale(.72); opacity:.45; } to { transform:scale(1); opacity:1; } }
+.side {
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+  text-align:left;
+}
+.side-title { font-size:18px; font-weight:800; margin:0 0 2px; }
+.help { color:var(--muted); font-size:14px; line-height:1.6; margin:0; }
+.team-pick {
+  border:1px solid #75618a;
+  border-radius:12px;
+  padding:14px;
+  color:white;
+  font-size:17px;
+  font-weight:800;
+  cursor:pointer;
+  background:#30213f;
+}
+.team-pick.selected { outline:3px solid var(--gold); background:#49345f; }
+.team-pick .mini { display:inline-block; font-size:23px; margin-right:8px; vertical-align:middle; }
+.team-pick.one .mini { color:var(--purple); }
+.team-pick.two .mini { color:white; }
+.controls { display:grid; gap:10px; margin-top:8px; }
+.control {
+  border:0;
+  border-radius:11px;
+  padding:13px 12px;
+  font-size:15px;
+  font-weight:800;
+  cursor:pointer;
+}
+.undo { background:#e6d9f4; color:#342044; }
+.new { background:var(--purple); color:#1e1230; }
+.reset { background:#604d73; color:white; }
+.control:disabled { opacity:.4; cursor:not-allowed; }
+.note { text-align:center; color:#a99ab8; font-size:12px; margin:22px 0 0; }
+.overlay {
+  position:fixed; inset:0; background:#100b18d9;
+  display:none; justify-content:center; align-items:center; padding:20px; z-index:5;
+}
+.overlay.show { display:flex; }
+.dialog {
+  width:min(500px, 100%); padding:35px 28px; text-align:center;
+  background:#2b1e39; border:2px solid var(--gold); border-radius:22px;
+  box-shadow:0 18px 70px #0008;
+}
+.dialog h2 { font-size:clamp(28px, 5vw, 44px); margin:0 0 12px; }
+.dialog p { color:var(--muted); margin:0 0 24px; font-size:18px; }
+.dialog button { background:var(--gold); color:#26182f; border:0; border-radius:12px; padding:13px 25px; font-size:17px; font-weight:800; cursor:pointer; }
+@media (max-width:850px) {
+  body { padding:14px; align-items:flex-start; }
+  .main { grid-template-columns:1fr; }
+  .side { display:grid; grid-template-columns:1fr 1fr; }
+  .side-title, .help, .controls { grid-column:1 / -1; }
+  .board { width:min(100%, 600px); }
+}
+@media (max-width:480px) {
+  .scoreboard { gap:10px; }
+  .team-card { padding:12px 8px; }
+  .side { grid-template-columns:1fr; }
+  .side-title, .help, .controls { grid-column:auto; }
+}
+</style>
+</head>
+<body>
+<main class="app">
+  <h1 class="brand">MANEEWATTANA</h1>
+  <div class="subtitle">OX CHALLENGE</div>
 
+  <section class="scoreboard" aria-label="คะแนนสะสม">
+    <div class="team-card team1 active" id="teamCard1">
+      <div class="team-name">TEAM 1</div>
+      <div class="team-symbol">X</div>
+      <div class="score" id="score1">0</div>
+      <div class="score-label">คะแนนสะสม</div>
+    </div>
+    <div class="team-card team2" id="teamCard2">
+      <div class="team-name">TEAM 2</div>
+      <div class="team-symbol">O</div>
+      <div class="score" id="score2">0</div>
+      <div class="score-label">คะแนนสะสม</div>
+    </div>
+  </section>
+
+  <section class="main">
+    <div class="play-area">
+      <div class="status" id="status">เลือกทีมที่ตอบคำถามถูก แล้วเลือกช่อง</div>
+      <div class="board" id="board" aria-label="กระดาน OX"></div>
+    </div>
+
+    <aside class="side">
+      <h2 class="side-title">ครูผู้ควบคุมเกม</h2>
+      <p class="help">1. เลือกทีมที่ตอบคำถามถูก<br>2. คลิกช่องว่างเพื่อวางสัญลักษณ์<br>3. เรียงครบ 3 ช่อง รับ 1 คะแนน</p>
+
+      <button class="team-pick one selected" id="pick1" onclick="chooseTeam('X')">
+        <span class="mini">X</span> ให้สิทธิ์ TEAM 1
+      </button>
+      <button class="team-pick two" id="pick2" onclick="chooseTeam('O')">
+        <span class="mini">O</span> ให้สิทธิ์ TEAM 2
+      </button>
+
+      <div class="controls">
+        <button class="control undo" id="undoBtn" onclick="undoMove()" disabled>↶ ย้อนกลับ</button>
+        <button class="control new" onclick="newRound()">เริ่มเกมใหม่ (ล้างกระดาน)</button>
+        <button class="control reset" onclick="resetScores()">รีเซ็ตคะแนนทั้งหมด</button>
+      </div>
+    </aside>
+  </section>
+
+  <p class="note">คะแนนจะสะสมต่อเนื่อง จนกว่าครูจะกด “รีเซ็ตคะแนนทั้งหมด”</p>
+</main>
+
+<div class="overlay" id="overlay" role="dialog" aria-modal="true">
+  <div class="dialog">
+    <h2 id="dialogTitle">TEAM 1 ชนะ!</h2>
+    <p id="dialogText">ได้รับ 1 คะแนน</p>
+    <button onclick="closeDialog()">เล่นรอบต่อไป</button>
+  </div>
+</div>
+
+<script>
+const boardEl = document.getElementById('board');
+let board = Array(9).fill('');
+let scores = { X: 0, O: 0 };
+let selected = 'X';
+let history = [];
+let locked = false;
+const winningLines = [
+  [0,1,2], [3,4,5], [6,7,8],
+  [0,3,6], [1,4,7], [2,5,8],
+  [0,4,8], [2,4,6]
+];
+
+function render() {
+  boardEl.innerHTML = '';
+  board.forEach((value, index) => {
+    const cell = document.createElement('button');
+    cell.className = 'cell' + (value ? ' ' + value.toLowerCase() : '');
+    cell.textContent = value;
+    cell.setAttribute('aria-label', 'ช่อง ' + (index + 1) + (value ? ' ' + value : ' ว่าง'));
+    cell.disabled = Boolean(value) || locked;
+    cell.addEventListener('click', () => placeMark(index));
+    boardEl.appendChild(cell);
+  });
+
+  document.getElementById('score1').textContent = scores.X;
+  document.getElementById('score2').textContent = scores.O;
+  document.getElementById('teamCard1').classList.toggle('active', selected === 'X');
+  document.getElementById('teamCard2').classList.toggle('active', selected === 'O');
+  document.getElementById('pick1').classList.toggle('selected', selected === 'X');
+  document.getElementById('pick2').classList.toggle('selected', selected === 'O');
+  document.getElementById('undoBtn').disabled = history.length === 0;
+}
+
+function chooseTeam(mark) {
+  if (locked) return;
+  selected = mark;
+  document.getElementById('status').textContent =
+    mark === 'X' ? 'TEAM 1 ได้สิทธิ์เลือกช่อง (X)' : 'TEAM 2 ได้สิทธิ์เลือกช่อง (O)';
+  render();
+}
+
+function placeMark(index) {
+  if (locked || board[index]) return;
+
+  history.push({
+    board: [...board],
+    scores: {...scores},
+    selected,
+    locked
+  });
+
+  board[index] = selected;
+  const line = winningLines.find(combo => combo.every(i => board[i] === selected));
+
+  if (line) {
+    scores[selected] += 1;
+    render();
+    line.forEach(i => boardEl.children[i].classList.add('win'));
+    locked = true;
+    const teamName = selected === 'X' ? 'TEAM 1' : 'TEAM 2';
+    document.getElementById('dialogTitle').textContent = teamName + ' ชนะ!';
+    document.getElementById('dialogText').textContent = 'ได้รับ 1 คะแนน · คะแนนสะสม ' + scores[selected] + ' คะแนน';
+    document.getElementById('overlay').classList.add('show');
+    document.getElementById('status').textContent = teamName + ' เรียงครบ 3 ช่องแล้ว';
+    renderScoresOnly();
+    return;
+  }
+
+  if (board.every(Boolean)) {
+    locked = true;
+    document.getElementById('dialogTitle').textContent = 'เสมอกัน!';
+    document.getElementById('dialogText').textContent = 'ไม่มีทีมได้รับคะแนน กระดานจะเริ่มรอบใหม่';
+    document.getElementById('overlay').classList.add('show');
+    document.getElementById('status').textContent = 'จบรอบด้วยผลเสมอ';
+    render();
+    return;
+  }
+
+  selected = selected === 'X' ? 'O' : 'X';
+  document.getElementById('status').textContent =
+    selected === 'X' ? 'ตาของ TEAM 1 · เลือกช่องว่าง' : 'ตาของ TEAM 2 · เลือกช่องว่าง';
+  render();
+}
+
+function renderScoresOnly() {
+  document.getElementById('score1').textContent = scores.X;
+  document.getElementById('score2').textContent = scores.O;
+  document.getElementById('undoBtn').disabled = history.length === 0;
+}
+
+function closeDialog() {
+  document.getElementById('overlay').classList.remove('show');
+  newRound();
+}
+
+function newRound() {
+  board = Array(9).fill('');
+  locked = false;
+  history = [];
+  document.getElementById('overlay').classList.remove('show');
+  document.getElementById('status').textContent = 'เลือกทีมที่ตอบคำถามถูก แล้วเลือกช่อง';
+  render();
+}
+
+function resetScores() {
+  if (!confirm('ต้องการรีเซ็ตคะแนนของทั้งสองทีมเป็น 0 ใช่หรือไม่?')) return;
+  scores = { X: 0, O: 0 };
+  newRound();
+}
+
+function undoMove() {
+  if (!history.length) return;
+  const previous = history.pop();
+  board = previous.board;
+  scores = previous.scores;
+  selected = previous.selected;
+  locked = previous.locked;
+  document.getElementById('overlay').classList.remove('show');
+  document.getElementById('status').textContent = 'ย้อนกลับการเดินล่าสุดแล้ว';
+  render();
+}
+
+render();
+</script>
+</body>
+</html>
