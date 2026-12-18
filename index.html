@@ -121,6 +121,11 @@ body {
 }
 .cell:not(:disabled):hover { background:#49345f; border-color:#b99be0; transform:scale(1.02); }
 .cell:disabled { cursor:default; }
+.cell.empty {
+  color:var(--muted);
+  font-size:clamp(54px, 8vw, 112px);
+  opacity:.9;
+}
 .cell.x { color:var(--purple); text-shadow:0 3px 0 #59318f; animation:pop .22s ease-out; }
 .cell.o { color:#fff; text-shadow:0 3px 0 #9999a8, 0 0 10px #ffffff45; animation:pop .22s ease-out; }
 .cell.win { border-color:var(--gold); background:#493b42; }
@@ -262,8 +267,9 @@ function render() {
   boardEl.innerHTML = '';
   board.forEach((value, index) => {
     const cell = document.createElement('button');
-    cell.className = 'cell' + (value ? ' ' + value.toLowerCase() : '');
-    cell.textContent = value;
+    cell.className = 'cell' + (value ? ' ' + value.toLowerCase() : ' empty');
+    // แสดงเลข 1-9 ในช่องที่ยังว่าง และแสดง X/O เมื่อมีการเลือกช่องแล้ว
+    cell.textContent = value || (index + 1);
     cell.setAttribute('aria-label', 'ช่อง ' + (index + 1) + (value ? ' ' + value : ' ว่าง'));
     cell.disabled = Boolean(value) || locked;
     cell.addEventListener('click', () => placeMark(index));
